@@ -134,17 +134,17 @@ export default async function CountryHubPage({
   const faqSchema =
     country.faqs && country.faqs.length > 0
       ? {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: country.faqs.map((faq: any) => ({
-            "@type": "Question",
-            name: faq.question,
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: faq.answer.replace(/<[^>]*>/g, ""),
-            },
-          })),
-        }
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: country.faqs.map((faq: any) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer.replace(/<[^>]*>/g, ""),
+          },
+        })),
+      }
       : null;
 
   // Breadcrumbs schema for SEO
