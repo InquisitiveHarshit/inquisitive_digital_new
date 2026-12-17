@@ -333,23 +333,30 @@ export default function DigitalMarketingClient({ hubs = [] }: { hubs?: LocationH
             <Section id="locations" eyebrow="13 / Near you" title="Digital Marketing Services by Location">
               <P>Inquisitive Digital works with businesses from offices in Noida, Bengaluru and Dehradun. Pick a country to explore our digital marketing services by state and city.</P>
               {countries.length > 0 ? (
-                <div className="mt-9 grid gap-6 sm:grid-cols-2">
+                <div className="dm-locs mt-9">
                   {countries.map((c) => {
                     const states = hubs.filter((h) => h.level === "state" && h.parentPath === c.path);
                     return (
                       <Reveal key={c.path}>
-                        <div className="br-card p-6">
-                          <Link href={`/digital-marketing/${c.path}`} className="group flex items-center justify-between gap-3">
-                            <span className="flex items-center gap-3 font-display text-2xl font-bold tracking-tight">
-                              <MapPin size={22} strokeWidth={3} className="text-brand-accent" />
-                              {c.name}
+                        <div className="br-card dm-loc">
+                          <Link href={`/digital-marketing/${c.path}`} className="dm-loc__head group">
+                            <span className="dm-loc__icon">
+                              <MapPin size={20} strokeWidth={2.5} />
                             </span>
-                            <ArrowUpRight size={22} strokeWidth={3} className="transition-transform duration-200 ease-out group-hover:-translate-y-1 group-hover:translate-x-1" />
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-display text-2xl font-bold tracking-tight">{c.name}</span>
+                              {states.length > 0 && (
+                                <span className="mt-0.5 block text-sm text-on-surface-variant">
+                                  {states.length} {states.length === 1 ? "state" : "states"} covered
+                                </span>
+                              )}
+                            </span>
+                            <ArrowUpRight size={22} strokeWidth={2.5} className="dm-loc__arrow" />
                           </Link>
                           {states.length > 0 && (
-                            <div className="mt-5 flex flex-wrap gap-2">
+                            <div className="dm-loc__chips">
                               {states.map((s) => (
-                                <Link key={s.path} href={`/digital-marketing/${s.path}`} className="br-tag transition-colors duration-150 hover:bg-brand-accent hover:text-black active:translate-y-px">
+                                <Link key={s.path} href={`/digital-marketing/${s.path}`} className="dm-chip">
                                   {s.name}
                                 </Link>
                               ))}
