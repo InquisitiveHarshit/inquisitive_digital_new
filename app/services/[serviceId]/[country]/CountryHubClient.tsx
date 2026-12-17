@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -30,6 +30,11 @@ export default function CountryHubClient({
   country,
 }: CountryHubClientProps) {
   const router = useRouter();
+  // Always open from the top when navigating here from another page
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, []);
+
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredCities = country.cities.filter((city) =>

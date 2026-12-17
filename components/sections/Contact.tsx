@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { Send, CheckCircle2 } from "lucide-react";
 import { Button } from "../ui/Button";
 import { useTheme } from "@/components/ThemeProvider";
+import { Analytics } from "@/lib/analytics";
 
 const SERVICES = [
   "Performance Marketing",
@@ -76,6 +77,9 @@ export const Contact: React.FC = () => {
   const isHome = pathname === "/";
   const isLight = themeMode === "singular-light";
 
+  const formName = isHome ? "audit_form_inline" : "contact_form_inline";
+  const hasTrackedStart = useRef(false);
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -95,6 +99,7 @@ export const Contact: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    Analytics.trackFormSubmit({ form_name: formName, source: pathname });
     setIsSubmitting(true);
     try {
       if (isHome) {
@@ -110,7 +115,10 @@ export const Contact: React.FC = () => {
           method: "POST",
           body: payload,
         });
-        if (!res.ok) throw new Error("Failed to submit audit request");
+        if (!res.ok) {
+          Analytics.trackFormError({ form_name: formName, error_type: "api_error" });
+          throw new Error("Failed to submit audit request");
+        }
       } else {
         // Submit Contact Form
         const res = await fetch("/api/contact", {
@@ -125,9 +133,18 @@ export const Contact: React.FC = () => {
             message: formData.message,
           }),
         });
-        if (!res.ok) throw new Error("Failed to send message");
+        if (!res.ok) {
+          Analytics.trackFormError({ form_name: formName, error_type: "api_error" });
+          throw new Error("Failed to send message");
+        }
       }
-      
+
+      Analytics.trackFormSuccess({
+        form_name: formName,
+        source: pathname,
+        service_interested: formData.service || undefined,
+      });
+      hasTrackedStart.current = false;
       setIsSubmitted(true);
       setFormData({ name: "", email: "", phone: "", website: "", service: "", subject: "", message: "" });
     } catch (error) {
@@ -142,6 +159,11 @@ export const Contact: React.FC = () => {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
+    // Fire FORM_START on first keystroke
+    if (!hasTrackedStart.current && value.length === 1) {
+      hasTrackedStart.current = true;
+      Analytics.trackFormStart({ form_name: formName, source: pathname });
+    }
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 

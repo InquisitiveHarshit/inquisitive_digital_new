@@ -3,6 +3,7 @@ import connectDB from "@/lib/mongodb";
 import Service from "@/lib/models/Service";
 import SubService from "@/lib/models/SubService";
 import Blog from "@/lib/models/Blog";
+import DMLocation from "@/lib/models/DMLocation";
 
 export const dynamic = "force-dynamic"; // always regenerate, never cache statically
 export const revalidate = 0;
@@ -13,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 1. Core static marketing and institutional routes
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`,           lastModified: new Date(), changeFrequency: "weekly",  priority: 1.0 },
+    { url: `${baseUrl}/digital-marketing`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 },
     { url: `${baseUrl}/services`,   lastModified: new Date(), changeFrequency: "weekly",  priority: 0.9 },
     { url: `${baseUrl}/blogs`,      lastModified: new Date(), changeFrequency: "daily",   priority: 0.8 },
     { url: `${baseUrl}/about-us`,   lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
@@ -25,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const countryRoutes: MetadataRoute.Sitemap = [];
   const cityRoutes: MetadataRoute.Sitemap = [];
   const blogRoutes: MetadataRoute.Sitemap = [];
+  const dmRoutes: MetadataRoute.Sitemap = [];
 
   try {
     await connectDB();
@@ -108,6 +111,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         });
       }
     }
+
+    // 5. Digital Marketing location pages (/digital-marketing/country/state/city)
+    const dmLocations = await DMLocation.find({ isActive: true }).select("path level updatedAt").lean();
+    for (const loc of dmLocations as any[]) {
+      if (!loc?.path) continue;
+      dmRoutes.push({
+        url: `${baseUrl}/digital-marketing/${loc.path}`,
+        lastModified: loc.updatedAt ? new Date(loc.updatedAt) : new Date(),
+        changeFrequency: "monthly" as const,
+        priority: loc.level === "country" ? 0.8 : loc.level === "state" ? 0.75 : 0.7,
+      });
+    }
   } catch (err) {
     console.error("[sitemap] DB fetch error:", err);
   }
@@ -122,6 +137,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...countryRoutes,
     ...cityRoutes,
     ...blogRoutes,
+    ...dmRoutes,
   ];
 
   for (const route of allRoutes) {

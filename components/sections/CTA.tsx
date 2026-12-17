@@ -3,6 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Button } from "../ui/Button";
+import { Analytics } from "@/lib/analytics";
 
 export const CTA: React.FC = () => {
   return (
@@ -27,7 +28,7 @@ export const CTA: React.FC = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.1 }}
         >
-          Let’s build a strategy that delivers real, measurable results for your business.
+          Let's build a strategy that delivers real, measurable results for your business.
         </motion.p>
         <motion.div
           className="flex justify-center items-center w-full"
@@ -36,7 +37,19 @@ export const CTA: React.FC = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          <Button href="#contact" variant="secondary" className="px-10 py-5 text-sm hover:!bg-[#111111] hover:!text-brand-accent hover:!border-[#111111]">
+          <Button
+            href="#contact"
+            variant="secondary"
+            className="px-10 py-5 text-sm hover:!bg-[#111111] hover:!text-brand-accent hover:!border-[#111111]"
+            onClick={() =>
+              Analytics.trackCTA({
+                cta_name: "get_free_consultation",
+                cta_type: "secondary",
+                interaction_source: "cta_section",
+                section: "cta_banner",
+              })
+            }
+          >
             Get Free Consultation
           </Button>
         </motion.div>

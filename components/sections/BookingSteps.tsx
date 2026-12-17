@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { Calendar, PhoneCall, Compass, Sliders, Zap } from "lucide-react";
 import { Button } from "../ui/Button";
+import { Analytics } from "@/lib/analytics";
 
 interface StepItem {
   id: string;
@@ -212,7 +213,17 @@ export const BookingSteps: React.FC = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.5 }}
         >
-          <Button href="/contact-us" variant="primary" className="px-12 py-5 text-sm shadow-[0_6px_24px_rgba(245,194,0,0.3)]">
+          <Button
+            href="/contact-us"
+            variant="primary"
+            className="px-12 py-5 text-sm shadow-[0_6px_24px_rgba(245,194,0,0.3)]"
+            onClick={() =>
+              Analytics.trackBookingClick({
+                source: "booking_steps_section",
+                interaction_source: "how_to_book",
+              })
+            }
+          >
             Book An Appointment Now
           </Button>
         </motion.div>

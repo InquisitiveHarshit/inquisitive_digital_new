@@ -52,10 +52,11 @@ interface ContactLead {
 import BlogsAdmin from "./BlogsAdmin";
 import LocationsAdmin from "./LocationsAdmin";
 import SubServicesAdmin from "./SubServicesAdmin";
+import DMLocationsAdmin from "./DMLocationsAdmin";
 
 const API_BASE = "";
 
-type ActiveTab = "overview" | "jobs" | "applications" | "blogs" | "subServices" | "locations" | "audits" | "contactLeads";
+type ActiveTab = "overview" | "jobs" | "applications" | "blogs" | "subServices" | "locations" | "dmLocations" | "audits" | "contactLeads";
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
@@ -801,6 +802,17 @@ export default function AdminDashboard() {
             Locations
           </button>
           <button
+            onClick={() => setActiveTab("dmLocations")}
+            className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-xs uppercase tracking-wider font-extrabold transition-all ${
+              activeTab === "dmLocations"
+                ? "bg-brand-accent/10 text-brand-accent border border-brand-accent/20"
+                : "text-white/50 hover:text-white hover:bg-white/5"
+            }`}
+          >
+            <MapPin className="w-4 h-4" />
+            DM Locations
+          </button>
+          <button
             onClick={() => setActiveTab("audits")}
             className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-xs uppercase tracking-wider font-extrabold transition-all ${
               activeTab === "audits"
@@ -905,6 +917,15 @@ export default function AdminDashboard() {
         >
           <MapPin className="w-5 h-5" />
           Locations
+        </button>
+        <button
+          onClick={() => setActiveTab("dmLocations")}
+          className={`flex flex-col items-center gap-1 text-[9px] uppercase tracking-wider font-bold transition-all ${
+            activeTab === "dmLocations" ? "text-brand-accent" : "text-white/40"
+          }`}
+        >
+          <MapPin className="w-5 h-5" />
+          DM Locs
         </button>
         <button
           onClick={() => setIsAddAdminDrawerOpen(true)}
@@ -1274,6 +1295,10 @@ export default function AdminDashboard() {
             {/* TAB: LOCATIONS */}
             {activeTab === "locations" && (
               <LocationsAdmin />
+            )}
+            {/* TAB: DIGITAL MARKETING LOCATIONS */}
+            {activeTab === "dmLocations" && (
+              <DMLocationsAdmin onSessionExpired={forceLogout} />
             )}
             {activeTab === "audits" && (
               <div className="space-y-6">

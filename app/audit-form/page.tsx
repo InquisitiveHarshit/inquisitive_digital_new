@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Header } from "@/components/layout/Header";
 import { FloatingWhatsApp } from "@/components/ui/FloatingWhatsApp";
 import { Send, CheckCircle2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useTheme } from "@/components/ThemeProvider";
+import { Analytics } from "@/lib/analytics";
 
 export default function AuditFormPage() {
   const { themeMode } = useTheme();
@@ -21,6 +22,7 @@ export default function AuditFormPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [activeField, setActiveField] = useState<string | null>(null);
+  const hasTrackedStart = useRef(false);
 
   // Detect if ANY field has a value (form is being filled)
   const isFormActive =
@@ -28,6 +30,7 @@ export default function AuditFormPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    Analytics.trackFormSubmit({ form_name: "audit_form", source: "/audit-form" });
     setIsSubmitting(true);
     try {
       const payload = new FormData();
@@ -41,11 +44,20 @@ export default function AuditFormPage() {
         method: "POST",
         body: payload,
       });
-      if (!res.ok) throw new Error("Failed to submit audit request");
-      
+      if (!res.ok) {
+        Analytics.trackFormError({ form_name: "audit_form", error_type: "api_error" });
+        throw new Error("Failed to submit audit request");
+      }
+
+      Analytics.trackFormSuccess({
+        form_name: "audit_form",
+        source: "/audit-form",
+      });
+      hasTrackedStart.current = false;
       setIsSubmitted(true);
       setFormData({ name: "", email: "", phone: "", website: "", message: "" });
     } catch (error) {
+      Analytics.trackFormError({ form_name: "audit_form", error_type: "unknown_error" });
       console.error(error);
     } finally {
       setIsSubmitting(false);
@@ -57,6 +69,10 @@ export default function AuditFormPage() {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
+    if (!hasTrackedStart.current && value.length === 1) {
+      hasTrackedStart.current = true;
+      Analytics.trackFormStart({ form_name: "audit_form", source: "/audit-form" });
+    }
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 

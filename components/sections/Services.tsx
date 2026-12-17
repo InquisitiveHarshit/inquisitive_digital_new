@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { Button } from "../ui/Button";
+import { Analytics } from "@/lib/analytics";
 import {
   Search,
   Share2,
@@ -135,7 +136,14 @@ export const Services: React.FC = () => {
             return (
               <motion.div
                 key={service.id}
-                onClick={() => router.push(`/services/${service.slug}`)}
+                onClick={() => {
+                  Analytics.trackServiceClick({
+                    service_name: service.title,
+                    service_slug: service.slug,
+                    interaction_source: "services_grid",
+                  });
+                  router.push(`/services/${service.slug}`);
+                }}
                 className={`relative border-2 border-on-surface p-8 flex flex-col justify-between rounded-lg cursor-pointer bg-background transition-all duration-300 hover:-translate-y-1 hover:-translate-x-1 ${service.spanClass}`}
                 style={{
                   boxShadow: "8px 8px 0px 0px #f5c200",
@@ -210,7 +218,18 @@ export const Services: React.FC = () => {
 
         {/* View All Services CTA Button */}
         <div className="flex justify-center">
-          <Button href="/services" variant="outline" className="px-8 py-4">
+          <Button
+            href="/services"
+            variant="outline"
+            className="px-8 py-4"
+            onClick={() =>
+              Analytics.trackCTA({
+                cta_name: "view_all_services",
+                cta_type: "outline",
+                interaction_source: "services_section",
+              })
+            }
+          >
             View All Services →
           </Button>
         </div>

@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
 import { Header } from "@/components/layout/Header";
 import { FloatingWhatsApp } from "@/components/ui/FloatingWhatsApp";
 import { Send, CheckCircle2, Sparkles, MapPin, Phone, Mail } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useTheme } from "@/components/ThemeProvider";
+import { Analytics } from "@/lib/analytics";
 
 const SERVICES = [
   "Performance Marketing",
@@ -32,6 +33,7 @@ export default function ContactUsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [activeField, setActiveField] = useState<string | null>(null);
+  const hasTrackedStart = useRef(false);
 
   // Detect if ANY field has a value (form is being filled)
   const isFormActive =
@@ -39,6 +41,7 @@ export default function ContactUsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    Analytics.trackFormSubmit({ form_name: "contact_form", source: "/contact-us" });
     setIsSubmitting(true);
     try {
       const res = await fetch("/api/contact", {
@@ -46,7 +49,16 @@ export default function ContactUsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-      if (!res.ok) throw new Error("Failed to send message");
+      if (!res.ok) {
+        Analytics.trackFormError({ form_name: "contact_form", error_type: "api_error" });
+        throw new Error("Failed to send message");
+      }
+      Analytics.trackFormSuccess({
+        form_name: "contact_form",
+        source: "/contact-us",
+        service_interested: formData.service || undefined,
+      });
+      hasTrackedStart.current = false;
       setIsSubmitted(true);
       setFormData({ name: "", email: "", phone: "", service: "", subject: "", message: "" });
     } catch (error) {
@@ -61,6 +73,10 @@ export default function ContactUsPage() {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
+    if (!hasTrackedStart.current && value.length === 1) {
+      hasTrackedStart.current = true;
+      Analytics.trackFormStart({ form_name: "contact_form", source: "/contact-us" });
+    }
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -167,6 +183,7 @@ export default function ContactUsPage() {
             <a
               href="mailto:info@inquisitivedigital.com"
               className="text-brand-accent font-bold hover:underline"
+              onClick={() => Analytics.trackEmailClick({ source: "contact_us_hero" })}
             >
               info@inquisitivedigital.com
             </a>
@@ -174,6 +191,7 @@ export default function ContactUsPage() {
             <a
               href="tel:+917310777430"
               className="text-brand-accent font-bold hover:underline"
+              onClick={() => Analytics.trackCallClick({ source: "contact_us_hero" })}
             >
               +91 7310 777 430
             </a>
@@ -246,7 +264,9 @@ export default function ContactUsPage() {
                   </div>
                   <div>
                     <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Call / WhatsApp</p>
-                    <a href="tel:+917310777430" className={`font-body font-bold text-sm hover:text-brand-accent transition-colors ${isLight ? "text-slate-800" : "text-slate-200"}`}>
+                    <a href="tel:+917310777430" className={`font-body font-bold text-sm hover:text-brand-accent transition-colors ${isLight ? "text-slate-800" : "text-slate-200"}`}
+                      onClick={() => Analytics.trackCallClick({ source: "contact_us_info_card" })}
+                    >
                       +91 7310 777 430
                     </a>
                   </div>
@@ -258,7 +278,9 @@ export default function ContactUsPage() {
                   </div>
                   <div>
                     <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Email Us</p>
-                    <a href="mailto:info@inquisitivedigital.com" className={`font-body font-bold text-sm hover:text-brand-accent transition-colors ${isLight ? "text-slate-800" : "text-slate-200"}`}>
+                    <a href="mailto:info@inquisitivedigital.com" className={`font-body font-bold text-sm hover:text-brand-accent transition-colors ${isLight ? "text-slate-800" : "text-slate-200"}`}
+                      onClick={() => Analytics.trackEmailClick({ source: "contact_us_info_card" })}
+                    >
                       info@inquisitivedigital.com
                     </a>
                   </div>

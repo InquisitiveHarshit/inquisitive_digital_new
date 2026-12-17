@@ -3,6 +3,7 @@ import React from "react";
 import Image from "next/image";
 import { useTheme } from "@/components/ThemeProvider";
 import { MapPin, Phone } from "lucide-react";
+import { Analytics } from "@/lib/analytics";
 
 const InstagramIcon = ({ className }: { className?: string }) => (
   <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -69,6 +70,13 @@ export const Footer: React.FC = () => {
               aria-label="Instagram"
               className={`w-9 h-9 rounded-full flex items-center justify-center border transition-all duration-200 hover:border-brand-accent hover:text-brand-accent ${isLight ? "border-slate-200 text-slate-500" : "border-white/10 text-slate-400"
                 }`}
+              onClick={() =>
+                Analytics.trackExternalLink({
+                  url: "https://www.instagram.com/inquisitivedigital",
+                  link_text: "Instagram",
+                  source: "footer",
+                })
+              }
             >
               <InstagramIcon className="w-4 h-4" />
             </a>
@@ -79,6 +87,13 @@ export const Footer: React.FC = () => {
               aria-label="LinkedIn"
               className={`w-9 h-9 rounded-full flex items-center justify-center border transition-all duration-200 hover:border-brand-accent hover:text-brand-accent ${isLight ? "border-slate-200 text-slate-500" : "border-white/10 text-slate-400"
                 }`}
+              onClick={() =>
+                Analytics.trackExternalLink({
+                  url: "https://www.linkedin.com/company/inquisitive-digital/",
+                  link_text: "LinkedIn",
+                  source: "footer",
+                })
+              }
             >
               <LinkedinIcon className="w-4 h-4" />
             </a>
@@ -152,6 +167,7 @@ export const Footer: React.FC = () => {
             <a
               href="tel:+917310777430"
               className={`flex gap-3 items-center font-body text-sm transition-colors hover:text-brand-accent ${isLight ? "text-slate-600" : "text-slate-400"}`}
+              onClick={() => Analytics.trackCallClick({ source: "footer" })}
             >
               <Phone className="w-4 h-4 text-brand-accent shrink-0" />
               +91-7310-777-430

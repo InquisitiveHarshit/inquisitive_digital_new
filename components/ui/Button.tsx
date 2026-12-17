@@ -7,6 +7,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "outline";
   href?: string;
   children: React.ReactNode;
+  onClick?: React.MouseEventHandler<HTMLElement>;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -14,6 +15,7 @@ export const Button: React.FC<ButtonProps> = ({
   href,
   children,
   className = "",
+  onClick,
   ...props
 }) => {
   const baseStyles =
@@ -38,14 +40,14 @@ export const Button: React.FC<ButtonProps> = ({
 
   if (href) {
     return (
-      <a href={href} className="inline-block">
+      <a href={href} className="inline-block" onClick={onClick}>
         {buttonContent}
       </a>
     );
   }
 
   return (
-    <button {...props} className="focus:outline-none">
+    <button {...props} onClick={onClick} className="focus:outline-none">
       {buttonContent}
     </button>
   );

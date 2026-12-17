@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Minus } from "lucide-react";
+import { Analytics } from "@/lib/analytics";
 
 export const FAQ: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -75,7 +76,15 @@ export const FAQ: React.FC = () => {
               >
                 <button
                   className="w-full flex items-center justify-between p-6 text-left focus:outline-none"
-                  onClick={() => setOpenIndex(isOpen ? null : index)}
+                  onClick={() => {
+                    const nextOpen = isOpen ? null : index;
+                    setOpenIndex(nextOpen);
+                    Analytics.trackFAQClick({
+                      question: faq.q,
+                      question_index: index,
+                      is_open: !isOpen,
+                    });
+                  }}
                 >
                   <span className="font-display text-lg font-bold text-on-surface tracking-tight pr-8">
                     {faq.q}

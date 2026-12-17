@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Header } from "@/components/layout/Header";
@@ -42,6 +42,10 @@ export default function CityPageClient({
   city,
   otherCities,
 }: CityPageClientProps) {
+  // Always open from the top when navigating here from another page
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, []);
   const { themeMode } = useTheme();
   const isLight = themeMode === "singular-light";
   const isDarkSingular = themeMode === "singular-dark";

@@ -3,6 +3,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@/components/ThemeProvider";
+import { Analytics } from "@/lib/analytics";
 
 export const Hero: React.FC = () => {
   const { themeMode } = useTheme();
@@ -290,12 +291,28 @@ export const Hero: React.FC = () => {
                 <a
                   href="/contact-us"
                   className="bg-brand-accent text-background hover:bg-white border-2 border-brand-accent hover:border-white font-body font-bold text-[10px] sm:text-xs md:text-sm py-3 md:py-4 px-3 sm:px-8 md:px-10 rounded-sm transition-all duration-300 shadow-[0_6px_24px_rgba(245,194,0,0.22)] hover:shadow-[0_6px_30px_rgba(255,255,255,0.25)] select-none uppercase flex items-center justify-center flex-1 sm:flex-none"
+                  onClick={() =>
+                    Analytics.trackCTA({
+                      cta_name: "get_free_consultation",
+                      cta_type: "primary",
+                      interaction_source: "hero_section",
+                      section: "hero",
+                    })
+                  }
                 >
                   Get Free Consultation
                 </a>
                 <a
                   href="#contact"
                   className="bg-transparent text-brand-accent border-2 border-brand-accent/60 hover:border-brand-accent hover:bg-brand-accent/5 font-body font-bold text-[10px] sm:text-xs md:text-sm py-3 md:py-4 px-3 sm:px-8 md:px-10 rounded-sm transition-all duration-300 select-none uppercase flex items-center justify-center flex-1 sm:flex-none"
+                  onClick={() =>
+                    Analytics.trackCTA({
+                      cta_name: "free_website_audit",
+                      cta_type: "secondary",
+                      interaction_source: "hero_section",
+                      section: "hero",
+                    })
+                  }
                 >
                   Free Website Audit
                 </a>
@@ -316,6 +333,14 @@ export const Hero: React.FC = () => {
                     ? "bg-brand-accent text-black border-brand-accent hover:bg-white hover:text-black hover:border-white shadow-[3px_3px_0px_rgba(255,255,255,0.2)] sm:shadow-[4px_4px_0px_rgba(255,255,255,0.2)]"
                     : "bg-brand-accent text-black border-black hover:bg-black hover:text-brand-accent hover:border-brand-accent shadow-[3px_3px_0px_rgba(0,0,0,1)] sm:shadow-[4px_4px_0px_rgba(0,0,0,1)]"
                     }`}
+                  onClick={() =>
+                    Analytics.trackCTA({
+                      cta_name: "get_free_consultation",
+                      cta_type: "primary",
+                      interaction_source: "hero_section",
+                      section: "hero",
+                    })
+                  }
                 >
                   Get Free Consultation
                 </a>
@@ -326,6 +351,14 @@ export const Hero: React.FC = () => {
                     ? "bg-transparent text-white border-white hover:bg-brand-accent hover:text-black hover:border-brand-accent shadow-[3px_3px_0px_rgba(245,194,0,0.5)] sm:shadow-[4px_4px_0px_rgba(245,194,0,0.5)]"
                     : "bg-black text-white border-black hover:bg-white hover:text-black shadow-[3px_3px_0px_rgba(245,194,0,1)] sm:shadow-[4px_4px_0px_rgba(245,194,0,1)]"
                     }`}
+                  onClick={() =>
+                    Analytics.trackCTA({
+                      cta_name: "free_website_audit",
+                      cta_type: "secondary",
+                      interaction_source: "hero_section",
+                      section: "hero",
+                    })
+                  }
                 >
                   Free Website Audit
                 </a>
